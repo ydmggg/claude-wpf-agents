@@ -1,0 +1,41 @@
+# CLAUDE.md (예시)
+
+이 파일을 프로젝트 루트에 `CLAUDE.md` 로 복사한 뒤 프로젝트에 맞게 수정하세요.
+에이전트 팩의 규칙과 짝을 이루는 프로젝트 규칙 예시입니다.
+
+## 핵심 원칙
+
+1. **한국어 출력**: 모든 응답·설명·코드 주석은 한국어로 작성한다.
+2. **계획 우선**: 코드 수정 전에 무엇을 바꿀지 설명하고 승인을 받는다.
+3. **최소 변경**: 요청된 것만 바꾼다. 무관한 코드·주석·포맷은 건드리지 않는다.
+4. **추측 금지**: 불확실하면 묻는다. 해석이 여러 개면 선택지를 제시한다.
+5. **근거 명시**: 각 변경에 한 줄짜리 "왜"를 붙인다.
+
+## WPF 규칙 (.NET 8+ / CommunityToolkit.Mvvm)
+
+- **UI 스레드 규칙**: UI 컨트롤은 UI 스레드에서만 접근한다.
+  백그라운드 작업에서는 `Dispatcher.Invoke`/`BeginInvoke` 를 사용한다.
+- `async void` 금지 (이벤트 핸들러 제외). `Task`/`Task<T>` 반환.
+- MVVM 우선: 코드비하인드 최소화, 바인딩 우선.
+  - ViewModel 은 `ObservableObject` 상속, `[ObservableProperty]`/`[RelayCommand]` 소스 제너레이터 사용.
+  - ViewModel 은 UI 타입을 만지지 않는다 (컨트롤 참조·`MessageBox` 금지, 서비스로 우회).
+  - ViewModel 은 `ObservableCollection<T>` 만 노출 — `ICollectionView` 노출 금지.
+- DI: `Microsoft.Extensions.Hosting` Host 빌더로 부트스트랩, 생성자 주입.
+- 성능: 변하지 않는 `Brush`/`Pen`/`Geometry` 는 `Freeze()`,
+  대형 ItemsControl 은 가상화 유지, `OnRender` 내부에서 브러시 생성 금지.
+- `IDisposable` 리소스(SerialPort, 파일, DB 연결)는 `using` 또는 명시적 Dispose.
+- 네이밍: public `PascalCase`, 로컬 `camelCase`, private 필드 `_camelCase`.
+
+## 워크플로
+
+- 개발/수정/버그픽스/검토 작업은 **`/work [작업 내용]`** 으로 시작한다.
+  (계획 → 승인 → 구현 → 5인 검토 → 취합 → 기록)
+- 각 작업 기록은 `docs/worklog.md` 에 한국어로 남긴다.
+  종합 보고서는 사용자가 요청할 때만 `docs/reports/YYYY-MM-DD-제목.md` 에 작성한다.
+
+## Git
+
+- **커밋/푸시는 사용자가 명시적으로 요청할 때만** (수동 테스트 완료 후).
+- `git push --force` 금지.
+- 커밋 메시지: `<type>(<scope>): <요약>` — 한국어, 50자 이내.
+  - type: `feat` / `fix` / `build` / `docs`
